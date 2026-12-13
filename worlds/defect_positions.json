@@ -1,0 +1,338 @@
+[
+  {
+    "id": "facade_1_north_0_leakage",
+    "building": 1,
+    "face": "north",
+    "class_name": "leakage",
+    "class_id": 1,
+    "texture": "textures/defects/leakage/leakage_01.jpg",
+    "position": {
+      "x": -23.0,
+      "y": 28.505,
+      "z": 3.5
+    },
+    "position_type": "facade_center"
+  },
+  {
+    "id": "facade_1_south_0_corrosion",
+    "building": 1,
+    "face": "south",
+    "class_name": "corrosion",
+    "class_id": 3,
+    "texture": "textures/defects/corrosion/corrosion_04.jpg",
+    "position": {
+      "x": -23.0,
+      "y": 19.495,
+      "z": 3.5
+    },
+    "position_type": "facade_center"
+  },
+  {
+    "id": "facade_1_east_0_abscission",
+    "building": 1,
+    "face": "east",
+    "class_name": "abscission",
+    "class_id": 2,
+    "texture": "textures/defects/abscission/abscission_04.jpg",
+    "position": {
+      "x": -16.995,
+      "y": 24.0,
+      "z": 3.5
+    },
+    "position_type": "facade_center"
+  },
+  {
+    "id": "facade_1_west_0_bulge",
+    "building": 1,
+    "face": "west",
+    "class_name": "bulge",
+    "class_id": 4,
+    "texture": "textures/defects/bulge/bulge_09.jpg",
+    "position": {
+      "x": -29.005,
+      "y": 24.0,
+      "z": 3.5
+    },
+    "position_type": "facade_center"
+  },
+  {
+    "id": "facade_2_north_0_crack",
+    "building": 2,
+    "face": "north",
+    "class_name": "crack",
+    "class_id": 0,
+    "texture": "textures/defects/crack/crack_11.jpg",
+    "position": {
+      "x": 23.0,
+      "y": 28.505,
+      "z": 4.0
+    },
+    "position_type": "facade_center"
+  },
+  {
+    "id": "facade_2_south_0_leakage",
+    "building": 2,
+    "face": "south",
+    "class_name": "leakage",
+    "class_id": 1,
+    "texture": "textures/defects/leakage/leakage_12.jpg",
+    "position": {
+      "x": 23.0,
+      "y": 19.495,
+      "z": 4.0
+    },
+    "position_type": "facade_center"
+  },
+  {
+    "id": "facade_2_east_0_bulge",
+    "building": 2,
+    "face": "east",
+    "class_name": "bulge",
+    "class_id": 4,
+    "texture": "textures/defects/bulge/bulge_02.jpg",
+    "position": {
+      "x": 29.005,
+      "y": 24.0,
+      "z": 4.0
+    },
+    "position_type": "facade_center"
+  },
+  {
+    "id": "facade_2_west_0_corrosion",
+    "building": 2,
+    "face": "west",
+    "class_name": "corrosion",
+    "class_id": 3,
+    "texture": "textures/defects/corrosion/corrosion_06.jpg",
+    "position": {
+      "x": 16.995,
+      "y": 24.0,
+      "z": 4.0
+    },
+    "position_type": "facade_center"
+  },
+  {
+    "id": "facade_3_north_0_crack",
+    "building": 3,
+    "face": "north",
+    "class_name": "crack",
+    "class_id": 0,
+    "texture": "textures/defects/crack/crack_02.jpg",
+    "position": {
+      "x": -23.0,
+      "y": 9.005,
+      "z": 3.0
+    },
+    "position_type": "facade_center"
+  },
+  {
+    "id": "facade_3_south_0_abscission",
+    "building": 3,
+    "face": "south",
+    "class_name": "abscission",
+    "class_id": 2,
+    "texture": "textures/defects/abscission/abscission_08.jpg",
+    "position": {
+      "x": -23.0,
+      "y": 0.995,
+      "z": 3.0
+    },
+    "position_type": "facade_center"
+  },
+  {
+    "id": "facade_3_east_0_crack",
+    "building": 3,
+    "face": "east",
+    "class_name": "crack",
+    "class_id": 0,
+    "texture": "textures/defects/crack/crack_01.jpg",
+    "position": {
+      "x": -16.995,
+      "y": 5.0,
+      "z": 3.0
+    },
+    "position_type": "facade_center"
+  },
+  {
+    "id": "facade_3_west_0_bulge",
+    "building": 3,
+    "face": "west",
+    "class_name": "bulge",
+    "class_id": 4,
+    "texture": "textures/defects/bulge/bulge_07.jpg",
+    "position": {
+      "x": -29.005,
+      "y": 5.0,
+      "z": 3.0
+    },
+    "position_type": "facade_center"
+  },
+  {
+    "id": "facade_4_north_0_leakage",
+    "building": 4,
+    "face": "north",
+    "class_name": "leakage",
+    "class_id": 1,
+    "texture": "textures/defects/leakage/leakage_02.jpg",
+    "position": {
+      "x": 23.0,
+      "y": 9.005,
+      "z": 3.0
+    },
+    "position_type": "facade_center"
+  },
+  {
+    "id": "facade_4_south_0_abscission",
+    "building": 4,
+    "face": "south",
+    "class_name": "abscission",
+    "class_id": 2,
+    "texture": "textures/defects/abscission/abscission_10.jpg",
+    "position": {
+      "x": 23.0,
+      "y": 0.995,
+      "z": 3.0
+    },
+    "position_type": "facade_center"
+  },
+  {
+    "id": "facade_4_east_0_corrosion",
+    "building": 4,
+    "face": "east",
+    "class_name": "corrosion",
+    "class_id": 3,
+    "texture": "textures/defects/corrosion/corrosion_02.jpg",
+    "position": {
+      "x": 29.005,
+      "y": 5.0,
+      "z": 3.0
+    },
+    "position_type": "facade_center"
+  },
+  {
+    "id": "facade_4_west_0_corrosion",
+    "building": 4,
+    "face": "west",
+    "class_name": "corrosion",
+    "class_id": 3,
+    "texture": "textures/defects/corrosion/corrosion_10.jpg",
+    "position": {
+      "x": 16.995,
+      "y": 5.0,
+      "z": 3.0
+    },
+    "position_type": "facade_center"
+  },
+  {
+    "id": "facade_5_north_0_crack",
+    "building": 5,
+    "face": "north",
+    "class_name": "crack",
+    "class_id": 0,
+    "texture": "textures/defects/crack/crack_05.jpg",
+    "position": {
+      "x": -23.0,
+      "y": -10.495,
+      "z": 3.5
+    },
+    "position_type": "facade_center"
+  },
+  {
+    "id": "facade_5_south_0_bulge",
+    "building": 5,
+    "face": "south",
+    "class_name": "bulge",
+    "class_id": 4,
+    "texture": "textures/defects/bulge/bulge_11.jpg",
+    "position": {
+      "x": -23.0,
+      "y": -19.505,
+      "z": 3.5
+    },
+    "position_type": "facade_center"
+  },
+  {
+    "id": "facade_5_east_0_abscission",
+    "building": 5,
+    "face": "east",
+    "class_name": "abscission",
+    "class_id": 2,
+    "texture": "textures/defects/abscission/abscission_05.jpg",
+    "position": {
+      "x": -16.995,
+      "y": -15.0,
+      "z": 3.5
+    },
+    "position_type": "facade_center"
+  },
+  {
+    "id": "facade_5_west_0_leakage",
+    "building": 5,
+    "face": "west",
+    "class_name": "leakage",
+    "class_id": 1,
+    "texture": "textures/defects/leakage/leakage_04.jpg",
+    "position": {
+      "x": -29.005,
+      "y": -15.0,
+      "z": 3.5
+    },
+    "position_type": "facade_center"
+  },
+  {
+    "id": "facade_6_north_0_leakage",
+    "building": 6,
+    "face": "north",
+    "class_name": "leakage",
+    "class_id": 1,
+    "texture": "textures/defects/leakage/leakage_09.jpg",
+    "position": {
+      "x": 23.0,
+      "y": -10.495,
+      "z": 3.0
+    },
+    "position_type": "facade_center"
+  },
+  {
+    "id": "facade_6_south_0_corrosion",
+    "building": 6,
+    "face": "south",
+    "class_name": "corrosion",
+    "class_id": 3,
+    "texture": "textures/defects/corrosion/corrosion_07.jpg",
+    "position": {
+      "x": 23.0,
+      "y": -19.505,
+      "z": 3.0
+    },
+    "position_type": "facade_center"
+  },
+  {
+    "id": "facade_6_east_0_bulge",
+    "building": 6,
+    "face": "east",
+    "class_name": "bulge",
+    "class_id": 4,
+    "texture": "textures/defects/bulge/bulge_05.jpg",
+    "position": {
+      "x": 29.005,
+      "y": -15.0,
+      "z": 3.0
+    },
+    "position_type": "facade_center"
+  },
+  {
+    "id": "facade_6_west_0_crack",
+    "building": 6,
+    "face": "west",
+    "class_name": "crack",
+    "class_id": 0,
+    "texture": "textures/defects/crack/crack_04.jpg",
+    "position": {
+      "x": 16.995,
+      "y": -15.0,
+      "z": 3.0
+    },
+    "position_type": "facade_center"
+  }
+]

@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+
+# AI models
+*.pt
+*.pth
+*.onnx
+*.engine
+
+# Datasets
+dataset/
+datasets/
+
+# Results
+runs/
+resultats_camera/
+resultats_validation_30/
+images_test/
+videos_test/
+
+# Temporary files
+*.tmp
+*.log
+*.frame
+*.zip
+
+# Webots backups
+worlds/.*.wbproj
+worlds/*_original.wbt
+worlds/*_before_factory.wbt
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# OS
+.DS_Store
+Thumbs.db
