@@ -1,34 +1,21 @@
-# Autonomous Drone Inspection — AI-Powered Industrial Inspection
+# Autonomous Drone Inspection
 
-![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![YOLO](https://img.shields.io/badge/YOLO-Computer_Vision-00FFFF?style=for-the-badge)
-![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)
-![OpenCV](https://img.shields.io/badge/OpenCV-5C3EE8?style=for-the-badge&logo=opencv&logoColor=white)
-![Webots](https://img.shields.io/badge/Webots-R2025a-orange?style=for-the-badge)
-![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
-![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-316192?style=for-the-badge&logo=postgresql&logoColor=white)
-![CUDA](https://img.shields.io/badge/CUDA-76B900?style=for-the-badge&logo=nvidia&logoColor=white)
+**Detecting structural defects in a simulated industrial facility**
 
-## Overview
+A virtual drone inspects industrial façades in Webots. A YOLO model processes camera frames and classifies five types of damage. The inspection dashboard lets reviewers trace detections back to a mission and examine the evidence.
 
-**Autonomous Drone Inspection** is an intelligent industrial inspection platform combining autonomous robotics, artificial intelligence, computer vision, and full-stack web development.
+Developed as an engineering capstone at EMSI. The inspection takes place in simulation. Field performance has yet to be established.
 
-Developed as an engineering Capstone project at the Moroccan School of Engineering Sciences (EMSI), the system is designed to automate structural inspections of industrial facilities using an autonomous drone equipped with a deep learning-based defect detection system.
+[Installation](#installation) · [Defect classes](#structural-defect-classes) · [Architecture](#system-architecture) · [Limitations](#limitations-and-future-enhancements)
 
-The platform combines a realistic 3D industrial environment, autonomous navigation, real-time image processing, anomaly detection, centralized data management, and interactive inspection dashboards.
+## Follow an inspection
 
-Its primary objective is to improve inspection efficiency, reduce human exposure to hazardous environments, and support preventive industrial maintenance.
-
-## Project Objectives
-
-- Automate structural inspections using autonomous drones.
-- Detect and classify structural defects in real time.
-- Reduce human intervention in hazardous industrial environments.
-- Improve inspection traceability and anomaly monitoring.
-- Centralize inspection missions and detection results.
-- Support preventive maintenance through intelligent reporting.
-- Provide a scalable foundation for real-world industrial deployment.
+| Stage | What happens | Where to start |
+| --- | --- | --- |
+| Prepare the scene | Build the industrial environment and apply façade textures. | [World generator](generate_world.py) |
+| Inspect the site | Navigate the simulated facility and process camera frames. | [Inspection workflow](#inspection-workflow) |
+| Review detections | Identify cracks, leakage, detachment, corrosion and bulges. | [YOLO inspection script](inspect_yolo.py) |
+| Trace a finding | Review the recorded anomalies and mission data. | [System architecture](#system-architecture) |
 
 ## Key Features
 
