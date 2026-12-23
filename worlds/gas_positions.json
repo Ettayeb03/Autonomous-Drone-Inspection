@@ -1,0 +1,50 @@
+[
+  {
+    "id": 0,
+    "position": [
+      14,
+      -31.99,
+      2.5
+    ],
+    "texture": "textures/gas/0.png",
+    "model": "fuites.pt",
+    "class_id": 0,
+    "class_name": "gas_leakage"
+  },
+  {
+    "id": 1,
+    "position": [
+      28,
+      -31.99,
+      2.5
+    ],
+    "texture": "textures/gas/1.png",
+    "model": "fuites.pt",
+    "class_id": 0,
+    "class_name": "gas_leakage"
+  },
+  {
+    "id": 2,
+    "position": [
+      -13,
+      37.99,
+      2.5
+    ],
+    "texture": "textures/gas/2.png",
+    "model": "fuites.pt",
+    "class_id": 0,
+    "class_name": "gas_leakage"
+  },
+  {
+    "id": 3,
+    "position": [
+      13,
+      37.99,
+      2.5
+    ],
+    "texture": "textures/gas/3.png",
+    "model": "fuites.pt",
+    "class_id": 0,
+    "class_name": "gas_leakage"
+  }
+]

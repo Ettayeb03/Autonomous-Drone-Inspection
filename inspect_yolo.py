@@ -5,6 +5,7 @@ import json
 import math
 import os
 import queue
+import inspection_store as archive
 import struct
 import threading
 import time
@@ -38,7 +39,7 @@ SESSION = datetime.now().strftime(
 RESULTS = (
     ROOT
     / "resultats_camera"
-    / "buildings"
+    / "inspection"
     / SESSION
 )
 
@@ -53,13 +54,7 @@ CONFIDENCE = 0.25
 IOU_THRESHOLD = 0.45
 IMAGE_SIZE = 640
 
-# Intervalle minimum entre captures automatiques
-SAVE_INTERVAL = 1.0
-
-# False : limiter les captures repetitives
-# True : sauvegarder chaque image avec detection
-SAVE_EVERY_DETECTION_FRAME = False
-
+GAS_PATH = ROOT / "models" / "fuites.pt"
 AUTO_SAVE = True
 
 STREAM_TIMEOUT = 5.0
@@ -83,7 +78,8 @@ COLORS = {
     1: (30, 165, 255),
     2: (40, 220, 240),
     3: (255, 180, 50),
-    4: (220, 80, 200)
+    4: (220, 80, 200),
+    5: (0, 205, 255)
 }
 
 
@@ -163,11 +159,26 @@ def initialize_results():
 # 4. LECTURE DU FLUX WEBOTS
 # ==================================================
 
+FRAME_SLOTS = [FRAME_PATH, *(FRAME_PATH.with_name(f"camera_{i}.frame") for i in (1,2))]
+
+
+def newest_slot():
+    candidates = []
+    for slot in FRAME_SLOTS:
+        try:
+            candidates.append((slot.stat().st_mtime_ns,slot))
+        except OSError:
+            continue
+    if not candidates:
+        raise FileNotFoundError(FRAME_PATH)
+    return max(candidates)[1]
+
+
 def read_frame(previous_signature):
 
     try:
 
-        with FRAME_PATH.open("rb") as file:
+        with newest_slot().open("rb") as file:
 
             info = os.fstat(file.fileno())
 
@@ -297,114 +308,49 @@ def camera_worker():
 # 6. DETECTION YOLO
 # ==================================================
 
+def draw_detection(image, detection):
+    x1, y1, x2, y2 = detection['bbox']
+    color = COLORS[detection['display_id']]
+    label = f"{detection['class_name']} {detection['confidence']:.2f}"
+    font = cv2.FONT_HERSHEY_SIMPLEX
+    (tw, th), baseline = cv2.getTextSize(label, font, .45, 1)
+    y = max(th + 5, y1)
+    cv2.rectangle(image, (x1, y1), (x2, y2), color, 2)
+    cv2.rectangle(image, (x1, y-th-5), (x1+tw+5, y+baseline), color, -1)
+    cv2.putText(image, label, (x1+2, y-3), font, .45, (255,255,255), 1, cv2.LINE_AA)
+
+
 def detect(model, image, use_half):
 
     start = time.perf_counter()
 
-    prediction = model.predict(
-        source=image,
-        conf=CONFIDENCE,
-        iou=IOU_THRESHOLD,
-        imgsz=IMAGE_SIZE,
-        device=DEVICE,
-        half=use_half,
-        verbose=False
-    )[0]
-
-    if DEVICE != "cpu":
-
-        torch.cuda.synchronize()
-
-    inference_ms = (
-        time.perf_counter() - start
-    ) * 1000
-
+    structural, gas = model
+    options = dict(source=image, conf=CONFIDENCE, iou=IOU_THRESHOLD,
+                   imgsz=IMAGE_SIZE, device=DEVICE, quantize=16 if use_half else None, verbose=False)
+    predictions = [(structural.predict(**options)[0], False),
+                   (gas.predict(classes=[0], **options)[0], True)]
+    # Transfer all boxes once per model instead of synchronizing per scalar.
+    boxes = [(row, source) for pred,source in predictions if pred.boxes is not None
+             for row in pred.boxes.cpu().data.tolist()]
+    inference_ms = (time.perf_counter() - start) * 1000
     annotated = image.copy()
-
     detections = []
-
-    if prediction.boxes is None:
-
-        return (
-            annotated,
-            detections,
-            inference_ms
-        )
-
-    for box in prediction.boxes:
-
-        class_id = int(box.cls.item())
-
-        confidence = float(
-            box.conf.item()
-        )
-
-        x1, y1, x2, y2 = map(
-            int,
-            box.xyxy[0].cpu().tolist()
-        )
-
-        class_name = model.names[class_id]
-
-        color = COLORS.get(
-            class_id,
-            (0, 255, 0)
-        )
+    for row, is_gas in boxes:
+        class_id = int(row[-1])
+        display_id = 5 if is_gas else class_id
+        confidence = row[-2]
+        x1,y1,x2,y2 = map(int,row[:4])
+        class_name = "gas_leakage" if display_id == 5 else structural.names[class_id]
 
         detections.append({
+            "display_id": display_id,
             "class_id": class_id,
             "class_name": class_name,
             "confidence": confidence,
             "bbox": (x1, y1, x2, y2)
         })
 
-        cv2.rectangle(
-            annotated,
-            (x1, y1),
-            (x2, y2),
-            color,
-            2
-        )
-
-        label = (
-            f"{class_name} "
-            f"{confidence:.2f}"
-        )
-
-        font = cv2.FONT_HERSHEY_SIMPLEX
-
-        (tw, th), baseline = (
-            cv2.getTextSize(
-                label,
-                font,
-                0.45,
-                1
-            )
-        )
-
-        label_y = max(
-            th + 5,
-            y1
-        )
-
-        cv2.rectangle(
-            annotated,
-            (x1, label_y - th - 5),
-            (x1 + tw + 5, label_y + baseline),
-            color,
-            -1
-        )
-
-        cv2.putText(
-            annotated,
-            label,
-            (x1 + 2, label_y - 3),
-            font,
-            0.45,
-            (255, 255, 255),
-            1,
-            cv2.LINE_AA
-        )
+        draw_detection(annotated, detections[-1])
 
     return (
         annotated,
@@ -422,9 +368,16 @@ def enqueue_capture(result, capture_type):
     if result is None:
         return False
 
+    if capture_type == "automatic":
+        annotated = result["original"].copy()
+        for detection in result["detections"]:
+            draw_detection(annotated, detection)
+    else:
+        annotated = result["annotated"].copy()
+
     job = {
         "original": result["original"].copy(),
-        "annotated": result["annotated"].copy(),
+        "annotated": annotated,
         "metadata": result["metadata"].copy(),
         "detections": result["detections"].copy(),
         "capture_type": capture_type,
@@ -456,16 +409,9 @@ def inference_worker():
 
     try:
 
-        model = YOLO(str(MODEL_PATH))
-
-        print("[MODEL] Classes :", model.names)
-
-        if model.names != CLASSES:
-
-            print(
-                "[WARNING] Verifier le mapping "
-                "des classes du modele"
-            )
+        model = YOLO(str(MODEL_PATH)), YOLO(str(GAS_PATH))
+        if model[0].names != CLASSES or model[1].names.get(0) != "gas_leakage":
+            raise ValueError(f"Classes inattendues : {model[0].names}, {model[1].names}")
 
         use_half = DEVICE != "cpu"
 
@@ -473,10 +419,6 @@ def inference_worker():
         print(f"[FP16] {use_half}")
 
         last_frame_id = 0
-
-        last_save = -float("inf")
-
-        previous_classes = set()
 
         processed = 0
 
@@ -532,7 +474,7 @@ def inference_worker():
 
                 use_half = False
 
-                model = YOLO(str(MODEL_PATH))
+                model = YOLO(str(MODEL_PATH)), YOLO(str(GAS_PATH))
 
                 annotated, detections, duration = (
                     detect(
@@ -572,36 +514,6 @@ def inference_worker():
                     processed = 0
 
                     fps_start = now
-
-            current_classes = {
-                detection["class_id"]
-                for detection in detections
-            }
-
-            new_class = bool(
-                current_classes - previous_classes
-            )
-
-            should_save = (
-                SAVE_EVERY_DETECTION_FRAME
-                or new_class
-                or now - last_save >= SAVE_INTERVAL
-            )
-
-            if (
-                AUTO_SAVE
-                and detections
-                and should_save
-            ):
-
-                if enqueue_capture(
-                    result,
-                    "automatic"
-                ):
-
-                    last_save = now
-
-            previous_classes = current_classes
 
     except Exception as error:
 
@@ -669,6 +581,9 @@ def save_capture(job):
         raise OSError(
             "Echec de sauvegarde des images"
         )
+
+    if job["capture_type"] == "automatic":
+        archive.save(job, raw_path.read_bytes(), annotated_path.read_bytes())
 
     with CSV_PATH.open(
         "a",
@@ -845,7 +760,7 @@ def create_panel(snapshot, detections):
     )
 
     counts = Counter(
-        detection["class_id"]
+        detection["display_id"]
         for detection in detections
     )
 
@@ -858,9 +773,9 @@ def create_panel(snapshot, detections):
         2
     )
 
-    for index, name in CLASSES.items():
+    for index, name in (*CLASSES.items(), (5, "gas_leakage")):
 
-        y = 80 + index * 57
+        y = 70 + index * 50
 
         color = COLORS[index]
 
@@ -926,7 +841,7 @@ def create_panel(snapshot, detections):
 
     put_text(
         panel,
-        "AUTO SAVE : ON"
+        "AUTO : 3 s"
         if AUTO_SAVE
         else "AUTO SAVE : OFF",
         (20, 525),
@@ -1030,9 +945,9 @@ def create_dashboard(snapshot):
 
     put_text(
         header,
-        "BUILDINGS.PT | YOLO",
+        "Classes : " + (", ".join(sorted({d["class_name"] for d in detections})) or "aucune"),
         (20, 56),
-        (255, 190, 80)
+        (255, 190, 80), 0.40
     )
 
     put_text(
@@ -1108,9 +1023,14 @@ def main():
             MODEL_PATH
         )
 
+    if not GAS_PATH.exists():
+        raise FileNotFoundError(GAS_PATH)
+    archive.initialize()
+    tracker = archive.ScreenTracker()
+    print(f"[ARCHIVE] {len(tracker.seen)} observations en memoire")
     initialize_results()
 
-    print(f"[MODEL] {MODEL_PATH}")
+    print("Classes disponibles :", ", ".join([*CLASSES.values(), "gas_leakage"]))
     print(f"[STREAM] {FRAME_PATH}")
     print(f"[RESULTS] {RESULTS}")
     print(f"[AUTO SAVE] {AUTO_SAVE}")
@@ -1172,6 +1092,8 @@ def main():
 
                 displayed_result = snapshot["result"]
 
+                if AUTO_SAVE:
+                    tracker.update(displayed_result, time.perf_counter(), enqueue_capture)
                 last_render = now
 
             key = cv2.waitKey(5) & 0xFF

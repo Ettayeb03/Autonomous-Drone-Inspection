@@ -46,3 +46,4 @@ worlds/*_before_factory.wbt
 # OS
 .DS_Store
 Thumbs.db
+captures.sqlite3*

@@ -1,14 +1,22 @@
-# Autonomous Drone Inspection — AI-Powered Industrial Inspection
+# DroneInspection · Webots, YOLO et React
 
-![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![YOLO](https://img.shields.io/badge/YOLO-Computer_Vision-00FFFF?style=for-the-badge)
-![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)
-![OpenCV](https://img.shields.io/badge/OpenCV-5C3EE8?style=for-the-badge&logo=opencv&logoColor=white)
-![Webots](https://img.shields.io/badge/Webots-R2025a-orange?style=for-the-badge)
-![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
-![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-316192?style=for-the-badge&logo=postgresql&logoColor=white)
-![CUDA](https://img.shields.io/badge/CUDA-76B900?style=for-the-badge&logo=nvidia&logoColor=white)
+## Démarrer le projet sous Windows
+
+Dans le dossier DroneInspection, exécuter dans PowerShell ou dans le terminal de VS Code :
+
+```powershell
+python main.py
+```
+
+Cette commande utilise automatiquement Python de `.venv`, ouvre le monde Webots en temps réel, démarre la galerie React sur http://127.0.0.1:8765 et lance les deux détecteurs dans la fenêtre Drone Inspection AI. Garder le terminal ouvert. Si ce monde est déjà ouvert, sa session est conservée. Cliquer sur Lecture dans Webots si elle était en pause.
+
+Q ou Échap dans la fenêtre d’inspection termine l’analyse et ferme le serveur démarré par cette commande. Webots reste ouvert pour conserver le vol. Une galerie déjà active reste disponible.
+
+Le drone explore les 36 zones en ordre aléatoire et marque un arrêt devant les quatre installations de gaz. Les textures représentent des fuites synthétiques. Les journaux GPS sont dans `%USERPROFILE%\DroneInspectionData`.
+
+Chaque anomalie doit rester détectée pendant 3 secondes réelles dans le flux rendu par OpenCV. Chaque défaut confirmé reçoit une capture avec sa propre annotation. Pour comparer deux observations de même classe sur une façade, le suivi estime leur position horizontale et leur hauteur sur le mur à partir de la pose du drone et du champ de vision. La tolérance par axe vaut 35 % de la plus petite dimension correspondante, entre 10 et 55 cm. Les défauts trop proches ou mal localisés peuvent être confondus. Les quatre stations de gaz gardent chacune une seule fuite de gaz. La position des anciennes observations est recalculée en mémoire au démarrage si nécessaire. La galerie SQLite fournit la mémoire au démarrage, même après un nouveau vol. La caméra continue d’afficher les prédictions. La position GPS du drone, son cap et le centre de la boîte permettent d’estimer la surface observée. Hors carte, la comparaison de la position, du cap et du recouvrement reste approximative. La suppression d’une capture dans la galerie autorise une nouvelle capture après redémarrage si aucune autre observation du même défaut ne subsiste. La touche S exporte une capture manuelle sur disque uniquement. Q ferme le programme.
+
+La base locale `captures.sqlite3` contient les JPEG originaux et annotés, l’heure, les détections confirmées et la pose du drone. Les annotations affichent toutes les prédictions de la scène. Les coordonnées sont celles du drone. Les exports CSV et JPEG restent disponibles dans `resultats_camera`. React est fourni localement avec les licences. Les deux poids sont à placer dans `models` après clonage. L’identifiant 0 désigne une fissure pour buildings.pt et une fuite de gaz pour fuites.pt.
 
 ## Overview
 
@@ -55,7 +63,7 @@ Its primary objective is to improve inspection efficiency, reduce human exposure
 
 ### Industrial 3D Simulation
 
-The inspection environment is developed using Webots and represents an industrial facility covering approximately 6,400 m².
+The inspection environment is developed using Webots and represents an industrial facility covering approximately 9,216 m².
 
 The simulated environment includes:
 
@@ -80,16 +88,9 @@ The simulated environment includes:
 - Inspection history management.
 - Structured detection metadata.
 
-### Web-Based Inspection Platform
+### Local React gallery
 
-- Centralized inspection dashboard.
-- Mission management.
-- Real-time inspection monitoring.
-- Detection history and image gallery.
-- Advanced search and filtering.
-- Interactive charts and statistics.
-- Defect classification analysis.
-- Automated PDF inspection reports.
+SQLite capture history with original and annotated images, confidence scores and drone coordinates.
 
 ## Structural Defect Classes
 
@@ -115,32 +116,10 @@ flowchart TD
     F --> G[Structural Defect Detection]
     G --> H[Tracking and Deduplication]
     H --> I[Automatic Evidence Collection]
-    I --> J[FastAPI Backend]
-    J <--> K[(PostgreSQL Database)]
-    J --> L[React Dashboard]
-    L --> M[Mission Management]
-    L --> N[Analytics and Visualization]
-    L --> O[PDF Inspection Reports]
+    I --> J[(SQLite)]
+    J --> K[Python HTTP API]
+    K --> L[React gallery]
 ```
-
-## Technology Stack
-
-| Component | Technologies |
-|---|---|
-| Programming Language | Python, TypeScript |
-| Artificial Intelligence | YOLO, Ultralytics |
-| Deep Learning | PyTorch |
-| Computer Vision | OpenCV |
-| Numerical Computing | NumPy |
-| GPU Acceleration | NVIDIA CUDA |
-| Robotics Simulation | Webots R2025a |
-| Backend | FastAPI |
-| Frontend | React, TypeScript |
-| UI Framework | Tailwind CSS |
-| Data Visualization | Recharts |
-| Database | PostgreSQL |
-| API Architecture | REST API |
-| Version Control | Git, GitHub |
 
 ## Dataset
 
@@ -152,60 +131,6 @@ Real defect images are also used to generate textured industrial facades within 
 
 **Dataset source:** [MBDD2025 Building Defects — Kaggle](https://www.kaggle.com/datasets/mennamahmoudd/mbdd2025-building-defects)
 
-## Inspection Workflow
-
-1. Initialize an inspection mission.
-2. Launch the autonomous drone within the industrial environment.
-3. Navigate around industrial structures while avoiding obstacles.
-4. Acquire images through the onboard camera.
-5. Process images using the YOLO detection model.
-6. Identify and classify structural defects.
-7. Capture and store inspection evidence.
-8. Centralize detection results and mission metadata.
-9. Visualize inspection statistics through the web dashboard.
-10. Generate a structured inspection report.
-
-## Project Structure
-
-```text
-Autonomous-Drone-Inspection/
-│
-├── controllers/
-│   └── drone_controller/
-│       └── drone_controller.py
-│
-├── worlds/
-│   ├── drone_world.wbt
-│   ├── world_obstacles.json
-│   ├── defect_positions.json
-│   └── textures/
-│       └── defects/
-│           ├── crack/
-│           ├── leakage/
-│           ├── abscission/
-│           ├── corrosion/
-│           └── bulge/
-│
-├── models/
-│   └── buildings.pt
-│
-├── backend/
-│
-├── frontend/
-│
-├── tests/
-│
-├── docs/
-│
-├── resultats_camera/
-│
-├── generate_world.py
-├── inspect_yolo.py
-├── requirements.txt
-├── .gitignore
-└── README.md
-```
-
 ## Installation
 
 ### Prerequisites
@@ -213,8 +138,7 @@ Autonomous-Drone-Inspection/
 - Python
 - Git
 - Webots R2025a
-- Node.js and npm
-- PostgreSQL
+- SQLite (Python)
 - NVIDIA GPU with compatible CUDA support (recommended)
 
 ### Clone the Repository
@@ -251,6 +175,7 @@ Place the trained model in the following directory:
 
 ```text
 models/buildings.pt
+models/fuites.pt
 ```
 
 ### Generate the Industrial Environment
@@ -259,20 +184,10 @@ models/buildings.pt
 python generate_world.py
 ```
 
-### Launch the Simulation
+### Launch the project
 
-Open the following world in Webots:
-
-```text
-worlds/drone_world.wbt
-```
-
-Start the simulation.
-
-### Launch the AI Inspection System
-
-```bash
-python inspect_yolo.py
+```powershell
+python main.py
 ```
 
 The inspection interface displays the analyzed camera stream, structural defect detections, flight telemetry, inference performance, and automatic capture statistics.
@@ -290,9 +205,9 @@ Development and simulation configuration:
 | Operating System | Windows |
 | Inference Framework | PyTorch with CUDA |
 | Simulation Platform | Webots R2025a |
-| Industrial Environment | 80 × 80 m |
+| Industrial Environment | 96 × 96 m |
 | Target Flight Altitude | 2.5 m |
-| Target Flight Speed | 0.3 m/s |
+| Target Flight Speed | 0.5 m/s |
 | Target Camera Streaming Rate | 15.6 FPS |
 | Detection Classes | 5 |
 
@@ -351,7 +266,7 @@ Potential extensions include:
 
 Special thanks to our academic supervisor and EMSI for their guidance and support throughout this engineering project.
 
-We also acknowledge the open-source communities behind Webots, Ultralytics, PyTorch, OpenCV, FastAPI, React, and PostgreSQL, as well as the contributors to the MBDD2025 dataset.
+We also acknowledge the open-source communities behind Webots, Ultralytics, PyTorch, OpenCV, React and SQLite, as well as the contributors to the MBDD2025 dataset.
 
 ---
 

@@ -9,7 +9,7 @@ from ultralytics import YOLO
 
 def parse_args():
     parser = argparse.ArgumentParser(description='Detection YOLO en temps reel avec webcam')
-    parser.add_argument('--model', default='models/best4.pt', help='Chemin des poids .pt')
+    parser.add_argument('--model', default='models/buildings.pt', help='Chemin des poids .pt')
     parser.add_argument('--camera', type=int, default=0, help='Indice webcam (0 par defaut)')
     parser.add_argument('--imgsz', type=int, default=768, help='Taille image pour inference')
     parser.add_argument('--conf', type=float, default=0.346, help='Seuil de confiance')
@@ -109,3 +109,4 @@ def main():
 
 if __name__ == '__main__':
     main()
+

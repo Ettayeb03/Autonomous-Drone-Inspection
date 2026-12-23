@@ -1,3 +1,4 @@
+from pathlib import Path
 
 from ultralytics import YOLO
 import cv2
@@ -8,13 +9,15 @@ import time
 # CONFIGURATION
 # =====================================
 
-MODEL_BUILDINGS = "models/buildings.pt"
-MODEL_FUITES = "models/fuites.pt"
+ROOT = Path(__file__).resolve().parents[1]
+MODEL_BUILDINGS = ROOT / "models" / "buildings.pt"
+MODEL_FUITES = ROOT / "models" / "fuites.pt"
 
 CAMERA_ID = 0
 
 IMG_SIZE = 768
 CONFIDENCE = 0.7
+CLASS_ID = 0
 
 DEVICE = 0 if torch.cuda.is_available() else "cpu"
 
@@ -22,14 +25,19 @@ DEVICE = 0 if torch.cuda.is_available() else "cpu"
 # CHARGEMENT DES MODELES
 # =====================================
 
+for model_path in (MODEL_BUILDINGS, MODEL_FUITES):
+    if not model_path.is_file():
+        raise FileNotFoundError(f"[ERREUR] Modele introuvable : {model_path}")
+
 print("[INFO] Chargement de buildings.pt...")
-model_buildings = YOLO(MODEL_BUILDINGS)
+model_buildings = YOLO(str(MODEL_BUILDINGS))
 
 print("[INFO] Chargement de fuites.pt...")
-model_fuites = YOLO(MODEL_FUITES)
+model_fuites = YOLO(str(MODEL_FUITES))
 
 print("[INFO] Classes Buildings :", model_buildings.names)
 print("[INFO] Classes Fuites :", model_fuites.names)
+print(f"[INFO] Classe testee : {CLASS_ID}")
 print("[INFO] Device :", DEVICE)
 
 # =====================================
@@ -70,6 +78,7 @@ try:
             source=frame,
             imgsz=IMG_SIZE,
             conf=CONFIDENCE,
+            classes=[CLASS_ID],
             device=DEVICE,
             verbose=False
         )
@@ -82,6 +91,7 @@ try:
             source=frame,
             imgsz=IMG_SIZE,
             conf=CONFIDENCE,
+            classes=[CLASS_ID],
             device=DEVICE,
             verbose=False
         )
